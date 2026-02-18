@@ -82,7 +82,17 @@ sub vcl_recv {
   # Handle health endpoint for startup/readiness probes
   call handle_readiness;
 
+  # Add sharding if we have frontends.
   <<- if .Frontends >>
+  # Protect for infinite redirect loops by checking a custom
+  # "X-Shard-Routed" header.
+  # This is necessary when varnish pods shut down and come up
+  # e.g. during a rolling update or HPA (or node drain), since
+  # not all controllers in all varnish pods have the same consistent
+  # view of all frontends at every exact moment. They all individually
+  # watch the Kubernetes API for changes and load the new VCL with
+  # new frontends, eventually. But this is not atomic across all
+  # controllers.
   if (!req.http.X-Shard-Routed) {
     set req.backend_hint = cluster.backend(by=URL);
     set req.http.x-shard = req.backend_hint;
