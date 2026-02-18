@@ -187,7 +187,6 @@ spec:
       containers:
       - name: k8s-httpcache
         image: k8s-httpcache:test
-        imagePullPolicy: Never
         lifecycle: <<snippet from above>>
         securityContext:
           allowPrivilegeEscalation: false
