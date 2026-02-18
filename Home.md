@@ -4,7 +4,7 @@ This is the repository of k8s-httpcache, our replacement for the amazing [kube-h
 
 # Why
 
-Over the years, [kube-httpcache](https://github.com/mittwald/kube-httpcache) served as very well. It has long been the only option to deploy a kubernetes-aware Varnish cluster, to be able to implement self-routed sharding/clustering.
+Over the years, [kube-httpcache](https://github.com/mittwald/kube-httpcache) served us very well. It has long been the only option to deploy a kubernetes-aware Varnish cluster, to be able to implement self-routed sharding/clustering.
 
 However, we wanted some fixes and changes to a few aspects:
 1. support for zero-downtime rolling updates by using readiness/startup probes (see also: https://github.com/mittwald/kube-httpcache/issues/222)
