@@ -84,7 +84,7 @@ sub vcl_recv {
 
   # Add sharding if we have frontends.
   <<- if .Frontends >>
-  # Protect for infinite redirect loops by checking a custom
+  # Protect from infinite redirect loops by checking a custom
   # "X-Shard-Routed" header.
   # This is necessary when varnish pods shut down and come up
   # e.g. during a rolling update or HPA (or node drain), since
