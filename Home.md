@@ -154,3 +154,99 @@ lifecycle:
           sleep 1
         done
 ```
+
+This can then be used in a simple `Deployment`:
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: k8s-httpcache
+  namespace: default
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: k8s-httpcache
+  template:
+    metadata:
+      labels:
+        app: k8s-httpcache
+    spec:
+      serviceAccountName: k8s-httpcache
+      terminationGracePeriodSeconds: 90
+      containers:
+      - name: k8s-httpcache
+        image: k8s-httpcache:test
+        imagePullPolicy: Never
+        lifecycle: <<snippet from above>>
+        securityContext:
+          allowPrivilegeEscalation: false
+          privileged: false
+          runAsUser: 1000 # <-- varnish user uses uid=1000 also in the container image
+          runAsGroup: 1000 # <-- varnish user uses gid=1000 also in the container image
+          runAsNonRoot: true
+          readOnlyRootFilesystem: true
+          capabilities:
+            drop:
+              - ALL
+        args:
+        - --service-name=k8s-httpcache
+        - --namespace=$(NAMESPACE)
+        - --vcl-template=/etc/k8s-httpcache/vcl.tmpl
+        - --secret-path=/var/lib/varnish/secrets/secret
+        - --backend=service-a:service-a
+        - --backend=service-b:service-b
+        - --
+        - -s
+        - default,100M
+        - -t
+        - 5s
+        - -p
+        - default_grace=0s
+        - -p
+        - default_keep=0s
+        - -p
+        - timeout_idle=75s
+        - -p
+        - backend_idle_timeout=5s
+        env:
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        ports:
+        - name: http
+          containerPort: 8080
+          protocol: TCP
+        startupProbe:
+          httpGet:
+            path: /ready
+            port: http
+          failureThreshold: 30
+          periodSeconds: 1
+        volumeMounts:
+        - name: vcl-template
+          mountPath: /etc/k8s-httpcache
+          readOnly: true
+        - name: tmp
+          mountPath: /tmp
+        - name: varlibvarnish
+          mountPath: /var/lib/varnish
+        resources:
+          requests:
+            cpu: 10m
+            memory: 1Gi
+          limits:
+            cpu: "1"
+            memory: 1Gi
+      volumes:
+      - name: tmp
+        emptyDir:
+          medium: Memory
+      - name: varlibvarnish
+        emptyDir:
+          medium: Memory
+      - name: vcl-template
+        configMap:
+          name: k8s-httpcache-vcl
+```
