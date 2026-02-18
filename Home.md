@@ -137,7 +137,7 @@ lifecycle:
       - -c
       - |
         # Use varnishadm to mark the "dummy" backend as sick. This is one of the very few ways to do
-        # "IPC" between the container and VCL code, and it is very fast.
+        # "IPC" between the container and VCL code. And checking a backend's health in VCL is very fast.
         varnishadm 2>/proc/1/fd/2 -T 127.0.0.1:6082 -S /var/lib/varnish/secrets/secret backend.set_health drain_flag sick
         # preStop exec hooks have no STDOUT/STDERR stream, so we piggyback on the file descriptor of the main process.
         echo > /proc/1/fd/1 "preStop: Waiting 15s for new connections to stop coming in..."
