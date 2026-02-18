@@ -92,7 +92,9 @@ sub vcl_recv {
   # view of all frontends at every exact moment. They all individually
   # watch the Kubernetes API for changes and load the new VCL with
   # new frontends, eventually. But this is not atomic across all
-  # controllers.
+  # controllers. So, one Varnish A with a different current set of
+  # ready frontends can select Varnish B using the shard director
+  # and Varnish B in turn can select A.
   if (!req.http.X-Shard-Routed) {
     set req.backend_hint = cluster.backend(by=URL);
     set req.http.x-shard = req.backend_hint;
