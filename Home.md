@@ -91,7 +91,6 @@ sub vcl_recv {
   <<- range $name, $_ := .Backends >>
   if (req.url ~ "^/<< $name >>/") {
     set req.backend_hint = backend_<< $name >>.backend();
-    set req.url = regsub(req.url, "^/<< $name >>/", "/");
   }
   <<- end >>
 }
