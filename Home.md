@@ -135,6 +135,9 @@ spec:
         - --vcl-template=/etc/k8s-httpcache/vcl.tmpl
         - --backend=service-a:service-a
         - --backend=service-b:service-b
+        - --drain
+        - --drain-delay=15s
+        - --drain-timeout=30s
         - --
         - -s
         - default,100M
